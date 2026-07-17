@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+﻿import { existsSync, readFileSync } from "node:fs";
 
 const requiredFiles = [
   "src/Game.Web/package.json",
@@ -7,6 +7,7 @@ const requiredFiles = [
   "src/Game.Web/src/main.tsx",
   "src/Game.Web/src/game/assetResolver.ts",
   "src/Game.Web/src/game/battlePreview.ts",
+  "src/Game.Web/src/game/battleRenderer.ts",
   "src/Game.Web/src/styles/app.css",
   "scripts/import-local-assets.ps1"
 ];
@@ -33,6 +34,9 @@ for (const text of [
   "data-testid=\"home-ready\"",
   "data-testid=\"start-battle-button\"",
   "data-testid=\"battle-ready\"",
+  "phaser-battle-renderer",
+  "soloRenderSnapshot",
+  "onlineRenderSnapshot",
   "data-testid=\"enemy-tower-hp\"",
   "data-testid={`deploy-card-${card.cardId}`}",
   "data-testid=\"friends-ready\"",
@@ -129,6 +133,7 @@ for (const text of [
   "button:focus-visible",
   ".command-placeholder",
   ".solo-arena",
+  ".phaser-battle-renderer",
   ".battle-hud",
   ".starter-deck",
   ".card-art",
@@ -149,8 +154,26 @@ for (const text of [
   }
 }
 
+
+const renderer = readFileSync("src/Game.Web/src/game/battleRenderer.ts", "utf8");
+for (const text of [
+  "Phaser",
+  "createBattleRenderer",
+  "update(snapshot",
+  "resolveImportedAsset",
+  "unitAssetKey",
+  "attackFlash",
+  "towerHit",
+  "reducedMotion"
+]) {
+  if (!renderer.includes(text)) {
+    fail(`battleRenderer.ts is missing "${text}"`);
+  }
+}
 if (process.exitCode) {
   process.exit();
 }
 
 console.log("web validation passed");
+
+

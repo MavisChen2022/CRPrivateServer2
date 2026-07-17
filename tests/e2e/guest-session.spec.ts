@@ -1,4 +1,4 @@
-import { expect, test, type Browser } from "@playwright/test";
+﻿import { expect, test, type Browser } from "@playwright/test";
 import { existsSync } from "node:fs";
 
 test.beforeEach(async ({ page }) => {
@@ -166,7 +166,8 @@ test("two friends can accept a friendly battle challenge and reconnect", async (
     await expect(playerA.page.getByTestId("online-ready")).toBeVisible();
     await expect(playerA.page.getByTestId("online-room-id")).toHaveText(roomB);
     await playerB.page.getByTestId("online-deploy-card-training-archer").click();
-    await expect(playerB.page.getByTestId("online-unit")).toBeVisible();
+    await expect(playerB.page.getByTestId("phaser-online-battle-renderer").locator("canvas")).toBeVisible();
+    await expect(playerB.page.getByTestId("online-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
   } finally {
     await playerA.context.close();
     await playerB.context.close();
@@ -231,7 +232,8 @@ test("two guest players can match, deploy, and restore an online room", async ({
     expect(forbidden.status()).toBe(403);
 
     await playerA.page.getByTestId("online-deploy-card-training-knight").click();
-    await expect(playerA.page.getByTestId("online-unit")).toBeVisible();
+    await expect(playerA.page.getByTestId("phaser-online-battle-renderer").locator("canvas")).toBeVisible();
+    await expect(playerA.page.getByTestId("online-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
     await expect.poll(async () => Number(await playerB.page.getByTestId("online-player-one-hp").innerText()), {
       timeout: 8000
     }).toBeLessThan(1000);
@@ -255,7 +257,8 @@ test("reduced motion still allows online battle interaction", async ({ browser }
     await expect(playerB.page.getByTestId("online-ready")).toBeVisible({ timeout: 10000 });
     await playerB.page.getByTestId("online-deploy-card-training-archer").click();
 
-    await expect(playerB.page.getByTestId("online-unit")).toBeVisible();
+    await expect(playerB.page.getByTestId("phaser-online-battle-renderer").locator("canvas")).toBeVisible();
+    await expect(playerB.page.getByTestId("online-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
     await expect(playerB.page.getByTestId("online-status")).toContainText(/active|deployed/i);
   } finally {
     await playerA.context.close();
@@ -277,6 +280,7 @@ test("start battle opens a playable solo sandbox", async ({ page }) => {
   await expect(page.getByTestId("battle-player-tower")).toBeVisible();
   await expect(page.getByTestId("battle-elixir-bar")).toBeVisible();
   await expect(page.getByTestId("battle-hand")).toBeVisible();
+  await expect(page.getByTestId("phaser-battle-renderer").locator("canvas")).toBeVisible();
   await expect(page.getByTestId("enemy-tower-hp")).toHaveText("1000");
   await expect(page.getByTestId("battle-elixir")).toContainText("5/10");
   await expect(page.getByTestId("deploy-card-training-knight")).toBeVisible();
@@ -298,9 +302,8 @@ test("local imported card art appears when available", async ({ page }) => {
   await expect.poll(() => cardImage.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
   await page.getByTestId("deploy-card-training-knight").click();
-  const unitImage = page.getByTestId("battle-unit").locator("img");
-  await expect(unitImage).toBeVisible();
-  await expect.poll(() => unitImage.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByTestId("phaser-battle-renderer").locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("battle-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
 });
 
 test("deploying a unit consumes elixir and damages the enemy tower", async ({ page }) => {
@@ -311,7 +314,7 @@ test("deploying a unit consumes elixir and damages the enemy tower", async ({ pa
   await page.getByTestId("deploy-card-training-knight").click();
 
   await expect(page.getByTestId("battle-elixir")).toContainText("2/10");
-  await expect(page.getByTestId("battle-unit")).toBeVisible();
+  await expect(page.getByTestId("phaser-battle-renderer").locator("canvas")).toBeVisible();
   await expect(page.getByTestId("battle-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
   await expect.poll(async () => Number(await page.getByTestId("enemy-tower-hp").innerText()), {
     timeout: 8000
@@ -325,12 +328,12 @@ test("battle snapshot survives refresh", async ({ page }) => {
   const battleId = await page.getByTestId("battle-id").innerText();
 
   await page.getByTestId("deploy-card-training-archer").click();
-  await expect(page.getByTestId("battle-unit")).toBeVisible();
+  await expect(page.getByTestId("battle-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
   await page.reload({ waitUntil: "domcontentloaded" });
 
   await expect(page.getByTestId("battle-ready")).toBeVisible();
   await expect(page.getByTestId("battle-id")).toHaveText(battleId);
-  await expect(page.getByTestId("battle-unit")).toBeVisible();
+  await expect(page.getByTestId("battle-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
 });
 
 test("reduced motion still allows battle interaction", async ({ page }) => {
@@ -341,7 +344,7 @@ test("reduced motion still allows battle interaction", async ({ page }) => {
   await expect(page.getByTestId("battle-ready")).toBeVisible();
   await page.getByTestId("deploy-card-training-knight").click();
 
-  await expect(page.getByTestId("battle-unit")).toBeVisible();
+  await expect(page.getByTestId("battle-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
   await expect(page.getByTestId("battle-status")).toContainText("Battle active");
 });
 
@@ -410,3 +413,8 @@ async function openOnlinePage(browser: Browser, reducedMotion = false) {
   await expect(page.getByTestId("online-waiting").or(page.getByTestId("online-ready"))).toBeVisible();
   return { context, page, displayName };
 }
+
+
+
+
+

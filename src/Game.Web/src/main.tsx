@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   deploySfxForCard,
@@ -6,6 +6,7 @@ import {
   resolveOptionalCardAsset,
   resolveOptionalUnitAsset
 } from "./game/assetResolver";
+import type { BattleRenderSnapshot } from "./game/battleRenderer";
 import "./styles/app.css";
 
 type SessionState =
@@ -1091,6 +1092,12 @@ function OnlineBattleScreen({
           <div className="bridge bridge-left" data-testid="battle-bridge-left" />
           <div className="bridge bridge-right" data-testid="battle-bridge-right" />
           <div className="arena-vignette" />
+          <BattleRendererCanvas
+            mode="online"
+            testId="phaser-online-battle-renderer"
+            snapshot={onlineRenderSnapshot(snapshot, playerId)}
+            reducedMotion={reducedMotion}
+          />
           <div className={`tower online-tower online-tower-${opponent.side.toLowerCase()}`} data-testid="battle-opponent-tower">
             <TowerArt assetKey="topTower" />
             <span>{opponent.side} {opponent.towerHp}</span>
@@ -1102,7 +1109,7 @@ function OnlineBattleScreen({
           {snapshot.units.map((unit) => (
             <div
               key={unit.unitId}
-              className={`online-unit royale-unit lane-${unit.lane} side-${unit.side.toLowerCase()} ${unitVisualState(unit.position, unit.side === "Blue" ? "up" : "down")}`}
+              className={`online-unit renderer-state-hook lane-${unit.lane} side-${unit.side.toLowerCase()} ${unitVisualState(unit.position, unit.side === "Blue" ? "up" : "down")}`}
               style={{ top: `${Math.max(9, Math.min(88, unit.position / 10))}%` }}
               data-testid="online-unit"
               data-unit-state={unitVisualState(unit.position, unit.side === "Blue" ? "up" : "down").replace("unit-", "")}
@@ -1282,6 +1289,12 @@ function BattleScreen({
           <div className="bridge bridge-left" data-testid="battle-bridge-left" />
           <div className="bridge bridge-right" data-testid="battle-bridge-right" />
           <div className="arena-vignette" />
+          <BattleRendererCanvas
+            mode="solo"
+            testId="phaser-battle-renderer"
+            snapshot={soloRenderSnapshot(snapshot)}
+            reducedMotion={reducedMotion}
+          />
           <div className="tower cpu-tower" data-testid="battle-opponent-tower">
             <TowerArt assetKey="topTower" />
             <span>CPU {snapshot.cpuTowerHp}</span>
@@ -1293,7 +1306,7 @@ function BattleScreen({
           {snapshot.units.map((unit) => (
             <div
               key={unit.unitId}
-              className={`battle-unit royale-unit lane-${unit.lane} ${unitVisualState(unit.position, "up")}`}
+              className={`battle-unit renderer-state-hook lane-${unit.lane} ${unitVisualState(unit.position, "up")}`}
               style={{ top: `${Math.max(10, Math.min(86, unit.position / 10))}%` }}
               data-testid="battle-unit"
               data-unit-state={unitVisualState(unit.position, "up").replace("unit-", "")}
@@ -1345,6 +1358,86 @@ function BattleScreen({
   );
 }
 
+function BattleRendererCanvas({
+  mode,
+  testId,
+  snapshot,
+  reducedMotion
+}: {
+  mode: "solo" | "online";
+  testId: string;
+  snapshot: BattleRenderSnapshot;
+  reducedMotion: boolean;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const rendererRef = useRef<{ update: (snapshot: BattleRenderSnapshot) => void; destroy: () => void }>();
+
+  useEffect(() => {
+    let disposed = false;
+    let renderer: { update: (snapshot: BattleRenderSnapshot) => void; destroy: () => void } | undefined;
+
+    import("./game/battleRenderer").then(({ createBattleRenderer }) => {
+      if (disposed || !containerRef.current) {
+        return;
+      }
+
+      renderer = createBattleRenderer(containerRef.current, snapshot, { mode, reducedMotion });
+      rendererRef.current = renderer;
+    });
+
+    return () => {
+      disposed = true;
+      renderer?.destroy();
+      if (rendererRef.current === renderer) {
+        rendererRef.current = undefined;
+      }
+      if (containerRef.current) {
+        containerRef.current.replaceChildren();
+      }
+    };
+  }, [mode, reducedMotion, snapshot.id]);
+
+  useEffect(() => {
+    rendererRef.current?.update(snapshot);
+  }, [snapshot]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="phaser-battle-renderer"
+      data-testid={testId}
+      data-render-snapshot={snapshot.id}
+      aria-hidden="true"
+    />
+  );
+}
+
+function soloRenderSnapshot(snapshot: BattleSnapshot): BattleRenderSnapshot {
+  return {
+    id: snapshot.battleId,
+    opponentTowerHp: snapshot.cpuTowerHp,
+    playerTowerHp: snapshot.playerTowerHp,
+    units: snapshot.units.map((unit) => ({ ...unit, side: "Blue" as const }))
+  };
+}
+
+function onlineRenderSnapshot(snapshot: OnlineBattleSnapshot, playerId: string): BattleRenderSnapshot {
+  const self = snapshot.playerOne.playerId === playerId ? snapshot.playerOne : snapshot.playerTwo;
+  const opponent = snapshot.playerOne.playerId === playerId ? snapshot.playerTwo : snapshot.playerOne;
+  return {
+    id: snapshot.roomId,
+    opponentTowerHp: opponent.towerHp,
+    playerTowerHp: self.towerHp,
+    units: snapshot.units.map((unit) => ({
+      unitId: unit.unitId,
+      cardId: unit.cardId,
+      name: unit.name,
+      lane: unit.lane,
+      position: unit.position,
+      side: unit.side
+    }))
+  };
+}
 function CardArt({ card }: { card: BattleCard }) {
   const asset = resolveOptionalCardAsset(card.cardId);
   return (
@@ -1650,3 +1743,8 @@ async function readProblemCode(response: Response, fallback: string) {
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+
+
+
+

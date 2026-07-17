@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   color: #f7fbff;
   background: #10243b;
   font-family: Inter, Arial, sans-serif;
@@ -304,6 +304,28 @@ h1 {
   z-index: 1;
 }
 
+.phaser-battle-renderer {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+}
+
+.phaser-battle-renderer canvas {
+  display: block;
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.renderer-state-hook {
+  height: 1px;
+  opacity: 0.01;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  width: 1px;
+  z-index: 1;
+}
 .river {
   background:
     linear-gradient(90deg, rgba(255, 255, 255, 0.2), transparent 18% 82%, rgba(255, 255, 255, 0.2)),
@@ -979,3 +1001,4 @@ h1 {
     transition-duration: 0.001ms !important;
   }
 }
+
