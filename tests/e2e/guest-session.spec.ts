@@ -20,6 +20,12 @@ test("first visit creates a guest session and renders the home screen", async ({
   await expect(page.getByTestId("player-trophies")).toHaveText("0");
   await expect(page.getByTestId("player-gold")).toHaveText("100");
   await expect(page.getByTestId("guest-warning")).toContainText("Clearing browser data");
+  await expect(page.getByTestId("battle-preview")).toBeVisible();
+  await expect(page.getByTestId("deck-preview")).toBeVisible();
+  await expect(page.getByTestId("starter-card-training-knight")).toBeVisible();
+  await expect(page.getByTestId("starter-card-training-archer")).toBeVisible();
+  await expect(page.getByTestId("starter-card-training-guard")).toBeVisible();
+  await expect(page.getByTestId("starter-card-training-bolt")).toBeVisible();
 
   const cookies = await page.context().cookies();
   const sessionCookie = cookies.find((cookie) => cookie.name === "royale_session");
@@ -264,6 +270,13 @@ test("start battle opens a playable solo sandbox", async ({ page }) => {
 
   await expect(page.getByTestId("battle-ready")).toBeVisible();
   await expect(page.getByTestId("battle-arena")).toBeVisible();
+  await expect(page.getByTestId("battle-river")).toBeVisible();
+  await expect(page.getByTestId("battle-bridge-left")).toBeVisible();
+  await expect(page.getByTestId("battle-bridge-right")).toBeVisible();
+  await expect(page.getByTestId("battle-opponent-tower")).toBeVisible();
+  await expect(page.getByTestId("battle-player-tower")).toBeVisible();
+  await expect(page.getByTestId("battle-elixir-bar")).toBeVisible();
+  await expect(page.getByTestId("battle-hand")).toBeVisible();
   await expect(page.getByTestId("enemy-tower-hp")).toHaveText("1000");
   await expect(page.getByTestId("battle-elixir")).toContainText("5/10");
   await expect(page.getByTestId("deploy-card-training-knight")).toBeVisible();
@@ -299,6 +312,7 @@ test("deploying a unit consumes elixir and damages the enemy tower", async ({ pa
 
   await expect(page.getByTestId("battle-elixir")).toContainText("2/10");
   await expect(page.getByTestId("battle-unit")).toBeVisible();
+  await expect(page.getByTestId("battle-unit")).toHaveAttribute("data-unit-state", /walking|attacking/);
   await expect.poll(async () => Number(await page.getByTestId("enemy-tower-hp").innerText()), {
     timeout: 8000
   }).toBeLessThan(1000);

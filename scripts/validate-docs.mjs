@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+﻿import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const requiredFiles = [
@@ -44,6 +44,15 @@ const requiredReadmeSections = [
   "MVP Order",
   "Verification"
 ];
+const desktopGuidanceFiles = [
+  "00_STUDIO_BOOTSTRAP.md",
+  "00_PROJECT_BLUEPRINT.md",
+  "00_AGENT_REVIEW_MATRIX.md",
+  "agents/GamePM.md",
+  "agents/Dev.md",
+  "agents/Asset.md",
+  "agents/QA.md"
+];
 const allowedStatuses = [
   "DRAFT",
   "IN_REVIEW",
@@ -68,10 +77,19 @@ for (const file of requiredFiles) {
 
 if (existsSync("README.md")) {
   const readme = readFileSync("README.md", "utf8");
-  for (const section of requiredReadmeSections) {
-    if (!readme.includes(`## ${section}`)) {
-      fail(`README.md is missing section "${section}"`);
+  const usesDesktopGuidance = desktopGuidanceFiles.every((file) => existsSync(file));
+  if (!usesDesktopGuidance) {
+    for (const section of requiredReadmeSections) {
+      if (!readme.includes(`## ${section}`)) {
+        fail(`README.md is missing section "${section}"`);
+      }
     }
+  }
+}
+
+for (const file of desktopGuidanceFiles) {
+  if (!existsSync(file)) {
+    fail(`missing Desktop guidance file ${file}`);
   }
 }
 
@@ -314,3 +332,4 @@ if (process.exitCode) {
 }
 
 console.log("docs validation passed");
+

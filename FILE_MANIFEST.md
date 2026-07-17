@@ -1,0 +1,32 @@
+# FILE MANIFEST
+
+- `00_AGENT_REVIEW_MATRIX.md` — SHA256 `3cc53241f28b6abe`
+- `00_PROJECT_BLUEPRINT.md` — SHA256 `57432fa53790fc74`
+- `00_STUDIO_BOOTSTRAP.md` — SHA256 `a72873540ae92c41`
+- `README.md` — SHA256 `f924283b211491da`
+- `TRACEABILITY_MATRIX.md` — SHA256 `26e8f9f1e0ae1bea`
+- `agents/Asset.md` — SHA256 `87e5a66ebba77a2a`
+- `agents/Dev.md` — SHA256 `4810b67addb6ba86`
+- `agents/GamePM.md` — SHA256 `6a018238b9e370d8`
+- `agents/QA.md` — SHA256 `e90ecc0e343a4e3d`
+- `agents/StudioLead.md` — SHA256 `fa7cff25d31b3fa8`
+- `examples/FEATURE-FRIEND-001_BDD.md` — SHA256 `da1283c322cc3769`
+- `examples/SDD-FRIEND-001.md` — SHA256 `ce374d98a75dcafa`
+- `examples/UNIT-FRIEND-001.md` — SHA256 `8588415ece1b325d`
+- `references/原始補充規格.txt` — SHA256 `045567b59576c97b`
+- `steps/01_BDD_REQUIREMENT.md` — SHA256 `a5eea0d41df89e1c`
+- `steps/02_SDD_DESIGN.md` — SHA256 `e3e512280203b2f6`
+- `steps/03_TDD_UNIT_TEST.md` — SHA256 `f1dafbebfe2f21e1`
+- `steps/04_IMPLEMENTATION.md` — SHA256 `d3ce78b27f19180c`
+- `steps/05_INTEGRATION_TEST.md` — SHA256 `187bcd05b11b4326`
+- `steps/06_BDD_BEHAVIOR_TEST.md` — SHA256 `7cf5c9d3b8abe818`
+- `steps/07_REVIEW_AND_RELEASE.md` — SHA256 `3b9473d4bd0fae4f`
+- `templates/agent-review-report.md` — SHA256 `2ac89ba1d166f2a2`
+- `templates/bdd-feature-template.md` — SHA256 `cbd5ba2b9d72bd69`
+- `templates/behavior-test-report-template.md` — SHA256 `57c2f26b83337fb0`
+- `templates/implementation-report-template.md` — SHA256 `461b8d034008472a`
+- `templates/integration-test-report-template.md` — SHA256 `181a32753b3d444c`
+- `templates/release-checklist.md` — SHA256 `3ea5ebe58654e33b`
+- `templates/requirement-template.md` — SHA256 `2e9f34c44f5e187d`
+- `templates/sdd-template.md` — SHA256 `40cb085d168e9255`
+- `templates/tdd-test-plan-template.md` — SHA256 `940b1d5b069dbdea`

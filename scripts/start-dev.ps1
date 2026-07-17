@@ -6,18 +6,19 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $apiUrl = "http://localhost:$ApiPort"
-$assetRoot = "C:\Users\User\Desktop\CR\Clash-Royale-assets"
-$sfxRoot = "C:\Users\User\Desktop\CR\Clash-Royale-SFX-master"
+$assetRoot = Join-Path $root "Clash-Royale-assets"
+$sfxRoot = Join-Path $root "Clash-Royale-SFX-master"
+$resRoot = Join-Path $root "res"
 
-if ((Test-Path -LiteralPath $assetRoot) -and (Test-Path -LiteralPath $sfxRoot)) {
-    Write-Host "Importing local Clash Royale art and SFX"
+if ((Test-Path -LiteralPath $assetRoot) -or (Test-Path -LiteralPath $sfxRoot) -or (Test-Path -LiteralPath $resRoot)) {
+    Write-Host "Importing local royale art and SFX from this repository"
     try {
-        & (Join-Path $PSScriptRoot "import-local-assets.ps1") -AssetRoot $assetRoot -SfxRoot $sfxRoot
+        & (Join-Path $PSScriptRoot "import-local-assets.ps1") -AssetRoot $assetRoot -SfxRoot $sfxRoot -ResRoot $resRoot
     } catch {
         Write-Warning "Local asset import failed. The game will continue with fallback art. $($_.Exception.Message)"
     }
 } else {
-    Write-Host "Local Clash Royale asset folders were not found. The game will use fallback art."
+    Write-Host "Local asset folders were not found in this repository. The game will use fallback art."
 }
 
 Write-Host "Starting CRPrivateServer API at $apiUrl"

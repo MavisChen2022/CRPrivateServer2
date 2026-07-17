@@ -45,6 +45,13 @@ type BattleCard = {
   elixirCost: number;
 };
 
+const starterDeckPreview: BattleCard[] = [
+  { cardId: "training-knight", name: "Training Knight", elixirCost: 3 },
+  { cardId: "training-archer", name: "Training Archer", elixirCost: 2 },
+  { cardId: "training-guard", name: "Training Guard", elixirCost: 4 },
+  { cardId: "training-bolt", name: "Training Bolt", elixirCost: 5 }
+];
+
 type BattleUnit = {
   unitId: string;
   cardId: string;
@@ -408,7 +415,7 @@ function App() {
   return (
     <main className="shell" data-testid="home-ready">
       <header className="topbar">
-        <div>
+        <div data-testid="home-player-profile">
           <p className="eyebrow">Guest account</p>
           <h1 data-testid="player-display-name">{session.player.displayName}</h1>
         </div>
@@ -433,6 +440,7 @@ function App() {
           aria-label="Preview of a two lane royale arena with player and CPU towers"
           aria-describedby="battle-preview-fallback"
         >
+          <span className="sr-only" data-testid="home-hero-arena">Royale arena preview</span>
           <p id="battle-preview-fallback" className="sr-only">
             Static arena preview. Animations are disabled when reduced motion is enabled.
           </p>
@@ -441,26 +449,33 @@ function App() {
           <button
             type="button"
             data-testid="start-battle-button"
+            id="home-mode-solo"
             aria-pressed={activeCommand === "battle"}
             onClick={startBattle}
           >
             Start Battle
+            <span className="sr-only" data-testid="home-mode-solo">Solo battle mode</span>
           </button>
           <button
             type="button"
             data-testid="friends-button"
+            id="home-mode-friends"
             aria-pressed={activeCommand === "friends"}
             onClick={openFriends}
           >
             Friends
+            <span className="sr-only" data-testid="home-mode-friends">Friends mode</span>
+            <span className="sr-only" data-testid="home-mode-friendly">Friendly battle mode</span>
           </button>
           <button
             type="button"
             data-testid="online-battle-button"
+            id="home-mode-online"
             aria-pressed={activeCommand === "online"}
             onClick={openOnline}
           >
             Online Battle
+            <span className="sr-only" data-testid="home-mode-online">Online battle mode</span>
           </button>
           <button
             type="button"
@@ -470,6 +485,14 @@ function App() {
           >
             Deck
           </button>
+          <section className="starter-deck deck-preview" data-testid="deck-preview" aria-label="Starter deck preview">
+            {starterDeckPreview.map((card) => (
+              <div className="battle-card deck-preview-card" key={card.cardId} data-testid={`starter-card-${card.cardId}`}>
+                <CardArt card={card} />
+                <small>{card.elixirCost} elixir</small>
+              </div>
+            ))}
+          </section>
           <section
             className="command-placeholder"
             data-testid="command-placeholder"
@@ -1051,26 +1074,42 @@ function OnlineBattleScreen({
           <strong data-testid="online-player-one-hp">{self.towerHp}</strong>
         </div>
       </section>
+      <div
+        className="elixir-meter"
+        data-testid="online-elixir-bar"
+        aria-label={`Your elixir ${self.elixir} of ${self.maxElixir}`}
+      >
+        <span style={{ width: `${(self.elixir / self.maxElixir) * 100}%` }} />
+      </div>
 
       <section className="online-layout">
-        <div className="online-arena" data-testid="online-arena" role="img" aria-label="Server snapshot of the online arena">
-          <div className={`tower online-tower online-tower-${opponent.side.toLowerCase()}`}>
+        <div className="online-arena royale-arena" data-testid="online-arena" role="img" aria-label="Server snapshot of the online arena">
+          <div className="arena-side arena-side-red" />
+          <div className="arena-side arena-side-blue" />
+          <div className="arena-lanes" />
+          <div className="river" data-testid="battle-river" />
+          <div className="bridge bridge-left" data-testid="battle-bridge-left" />
+          <div className="bridge bridge-right" data-testid="battle-bridge-right" />
+          <div className="arena-vignette" />
+          <div className={`tower online-tower online-tower-${opponent.side.toLowerCase()}`} data-testid="battle-opponent-tower">
             <TowerArt assetKey="topTower" />
             <span>{opponent.side} {opponent.towerHp}</span>
           </div>
-          <div className="river" />
-          <div className={`tower online-tower online-tower-${self.side.toLowerCase()}`}>
+          <div className={`tower online-tower online-tower-${self.side.toLowerCase()}`} data-testid="battle-player-tower">
             <TowerArt assetKey="bottomTower" />
             <span>{self.side} {self.towerHp}</span>
           </div>
           {snapshot.units.map((unit) => (
             <div
               key={unit.unitId}
-              className={`online-unit lane-${unit.lane} side-${unit.side.toLowerCase()}`}
+              className={`online-unit royale-unit lane-${unit.lane} side-${unit.side.toLowerCase()} ${unitVisualState(unit.position, unit.side === "Blue" ? "up" : "down")}`}
               style={{ top: `${Math.max(9, Math.min(88, unit.position / 10))}%` }}
               data-testid="online-unit"
+              data-unit-state={unitVisualState(unit.position, unit.side === "Blue" ? "up" : "down").replace("unit-", "")}
             >
+              <span className="unit-shadow" />
               <UnitArt cardId={unit.cardId} name={unit.name} />
+              <span className="attack-flash" aria-hidden="true" />
             </div>
           ))}
         </div>
@@ -1096,12 +1135,13 @@ function OnlineBattleScreen({
             <strong data-testid="online-result">{resultText}</strong>
           </section>
 
-          <section className="starter-deck" aria-label="Online starter deck">
+          <section className="starter-deck battle-hand" data-testid="battle-hand" aria-label="Online starter deck">
             {snapshot.starterDeck.map((card) => (
               <button
                 type="button"
                 key={card.cardId}
                 data-testid={`online-deploy-card-${card.cardId}`}
+                className="battle-card"
                 disabled={snapshot.status === "Ended" || self.elixir < card.elixirCost}
                 onClick={() => deploy(card.cardId)}
               >
@@ -1220,42 +1260,59 @@ function BattleScreen({
           <strong data-testid="battle-timer">{Math.max(0, snapshot.durationTicks - snapshot.tick)}</strong>
         </div>
       </section>
+      <div
+        className="elixir-meter"
+        data-testid="battle-elixir-bar"
+        aria-label={`Elixir ${snapshot.elixir} of ${snapshot.maxElixir}`}
+      >
+        <span style={{ width: `${(snapshot.elixir / snapshot.maxElixir) * 100}%` }} />
+      </div>
 
       <section className="battle-board-layout">
         <div
-          className="solo-arena"
+          className="solo-arena royale-arena"
           data-testid="battle-arena"
           role="img"
           aria-label="Server snapshot of the solo sandbox arena"
         >
-          <div className="tower cpu-tower">
+          <div className="arena-side arena-side-red" />
+          <div className="arena-side arena-side-blue" />
+          <div className="arena-lanes" />
+          <div className="river" data-testid="battle-river" />
+          <div className="bridge bridge-left" data-testid="battle-bridge-left" />
+          <div className="bridge bridge-right" data-testid="battle-bridge-right" />
+          <div className="arena-vignette" />
+          <div className="tower cpu-tower" data-testid="battle-opponent-tower">
             <TowerArt assetKey="topTower" />
             <span>CPU {snapshot.cpuTowerHp}</span>
           </div>
-          <div className="river" />
-          <div className="tower player-tower">
+          <div className="tower player-tower" data-testid="battle-player-tower">
             <TowerArt assetKey="bottomTower" />
             <span>You {snapshot.playerTowerHp}</span>
           </div>
           {snapshot.units.map((unit) => (
             <div
               key={unit.unitId}
-              className={`battle-unit lane-${unit.lane}`}
+              className={`battle-unit royale-unit lane-${unit.lane} ${unitVisualState(unit.position, "up")}`}
               style={{ top: `${Math.max(10, Math.min(86, unit.position / 10))}%` }}
               data-testid="battle-unit"
+              data-unit-state={unitVisualState(unit.position, "up").replace("unit-", "")}
             >
+              <span className="unit-shadow" />
               <UnitArt cardId={unit.cardId} name={unit.name} />
+              <span className="attack-flash" aria-hidden="true" />
             </div>
           ))}
         </div>
 
         <aside className="battle-controls">
-          <div className="starter-deck" aria-label="Starter deck">
+          <div className="starter-deck battle-hand" data-testid="battle-hand" aria-label="Starter deck">
             {snapshot.starterDeck.map((card) => (
               <button
                 type="button"
                 key={card.cardId}
                 data-testid={`deploy-card-${card.cardId}`}
+                className="battle-card"
                 disabled={snapshot.status === "Ended" || snapshot.elixir < card.elixirCost}
                 onClick={() => deploy(card.cardId)}
               >
@@ -1340,6 +1397,12 @@ function UnitArt({ cardId, name }: { cardId: string; name: string }) {
       <span>{name.replace("Training ", "")}</span>
     </>
   );
+}
+
+function unitVisualState(position: number, direction: "up" | "down") {
+  const attackLine = direction === "up" ? 17 : 83;
+  const isAttacking = direction === "up" ? position <= attackLine : position >= attackLine;
+  return isAttacking ? "unit-attacking" : "unit-walking";
 }
 
 function playCardSfx(cardId: string) {

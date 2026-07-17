@@ -234,33 +234,115 @@ h1 {
   grid-template-columns: minmax(300px, 520px) minmax(240px, 1fr);
 }
 
-.solo-arena {
+.elixir-meter {
+  background: #271b45;
+  border: 2px solid #6c55b4;
+  border-radius: 8px;
+  height: 16px;
+  margin: -6px auto 14px;
+  max-width: 1080px;
+  overflow: hidden;
+  position: relative;
+}
+
+.elixir-meter span {
+  background: linear-gradient(90deg, #9b6dff, #ef7dff);
+  box-shadow: 0 0 14px rgba(239, 125, 255, 0.78);
+  display: block;
+  height: 100%;
+  transition: width 180ms ease;
+}
+
+.royale-arena {
   aspect-ratio: 9 / 13;
   background:
-    linear-gradient(180deg, rgba(6, 15, 25, 0.18), rgba(6, 15, 25, 0.18)),
-    url("/assets/imported/scenes/arena.png") center / cover no-repeat,
-    linear-gradient(90deg, transparent 32%, rgba(255, 255, 255, 0.12) 32%, rgba(255, 255, 255, 0.12) 34%, transparent 34%, transparent 66%, rgba(255, 255, 255, 0.12) 66%, rgba(255, 255, 255, 0.12) 68%, transparent 68%),
-    linear-gradient(180deg, #215c4c 0 47%, #3d86a3 47% 53%, #265c43 53% 100%);
+    radial-gradient(circle at 50% 21%, rgba(255, 120, 120, 0.42), transparent 24%),
+    radial-gradient(circle at 50% 79%, rgba(72, 154, 255, 0.44), transparent 24%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 33%, rgba(255, 255, 255, 0.13) 33% calc(33% + 1px), transparent calc(33% + 1px) 67%, rgba(255, 255, 255, 0.13) 67% calc(67% + 1px), transparent calc(67% + 1px)),
+    linear-gradient(180deg, #7a363f 0 47%, #3d86a3 47% 53%, #286646 53% 100%);
   border: 2px solid #6ab3ed;
   border-radius: 8px;
+  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.08), 0 18px 34px rgba(0, 0, 0, 0.25);
   min-height: 520px;
   overflow: hidden;
   position: relative;
 }
 
+.royale-arena::before {
+  background: url("/assets/imported/scenes/arena.png") center / cover no-repeat;
+  content: "";
+  inset: 0;
+  opacity: 0.12;
+  position: absolute;
+}
+
+.arena-side,
+.arena-lanes,
+.arena-vignette {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.arena-side-red {
+  background: linear-gradient(180deg, rgba(171, 49, 58, 0.38), transparent 47%);
+}
+
+.arena-side-blue {
+  background: linear-gradient(0deg, rgba(48, 117, 203, 0.38), transparent 47%);
+}
+
+.arena-lanes {
+  background:
+    linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, 0.18) 24% 25%, transparent 25% 49%, rgba(255, 255, 255, 0.16) 49% 51%, transparent 51% 75%, rgba(255, 255, 255, 0.18) 75% 76%, transparent 76%),
+    repeating-linear-gradient(0deg, transparent 0 34px, rgba(255, 255, 255, 0.045) 34px 36px);
+  mix-blend-mode: screen;
+}
+
+.arena-vignette {
+  background: radial-gradient(circle at center, transparent 45%, rgba(5, 13, 23, 0.3));
+  z-index: 1;
+}
+
 .river {
-  background: #62c3df;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.2), transparent 18% 82%, rgba(255, 255, 255, 0.2)),
+    linear-gradient(180deg, #74d9f0, #2b91c5);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.25), 0 -2px 0 rgba(0, 0, 0, 0.16);
   height: 6%;
   left: 0;
   position: absolute;
   right: 0;
   top: 47%;
+  z-index: 2;
+}
+
+.bridge {
+  background:
+    linear-gradient(90deg, rgba(66, 37, 20, 0.18), transparent 20% 80%, rgba(66, 37, 20, 0.18)),
+    repeating-linear-gradient(90deg, #c8944a 0 13px, #ad7835 13px 16px);
+  border: 2px solid #71491e;
+  border-radius: 4px;
+  height: 9%;
+  position: absolute;
+  top: 45.5%;
+  width: 16%;
+  z-index: 3;
+}
+
+.bridge-left {
+  left: 22%;
+}
+
+.bridge-right {
+  right: 22%;
 }
 
 .tower {
   align-items: center;
-  background: rgba(244, 200, 77, 0.92);
-  border: 2px solid #241b00;
+  background:
+    linear-gradient(180deg, rgba(255, 230, 119, 0.96), rgba(211, 142, 38, 0.96));
+  border: 3px solid #5b3515;
   border-radius: 8px;
   color: #241b00;
   display: flex;
@@ -272,7 +354,7 @@ h1 {
   position: absolute;
   transform: translateX(-50%);
   width: 112px;
-  z-index: 2;
+  z-index: 5;
 }
 
 .tower img {
@@ -299,9 +381,10 @@ h1 {
   bottom: 4%;
 }
 
-.battle-unit {
+.royale-unit {
   align-items: center;
-  background: rgba(255, 255, 255, 0.94);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.98), rgba(205, 226, 255, 0.94) 63%, rgba(62, 106, 157, 0.95) 64%);
   border: 2px solid #12304d;
   border-radius: 50%;
   color: #12304d;
@@ -312,17 +395,21 @@ h1 {
   justify-content: center;
   position: absolute;
   transform: translate(-50%, -50%);
+  transition: top 280ms linear;
   width: 54px;
-  z-index: 3;
+  z-index: 6;
 }
 
 .battle-unit img,
 .online-unit img {
-  height: 62px;
+  filter: drop-shadow(0 7px 5px rgba(0, 0, 0, 0.42));
+  height: 72px;
   object-fit: contain;
   pointer-events: none;
   position: absolute;
-  width: 62px;
+  transform-origin: 50% 76%;
+  width: 72px;
+  z-index: 2;
 }
 
 .battle-unit span,
@@ -340,6 +427,44 @@ h1 {
   text-overflow: ellipsis;
   transform: translateX(-50%);
   white-space: nowrap;
+  z-index: 3;
+}
+
+.unit-shadow {
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 50%;
+  bottom: -6px;
+  height: 16px;
+  position: absolute;
+  width: 50px;
+  z-index: 1;
+}
+
+.unit-walking img {
+  animation: unitWalk 520ms ease-in-out infinite;
+}
+
+.unit-attacking {
+  box-shadow: 0 0 0 4px rgba(255, 221, 103, 0.26), 0 0 22px rgba(255, 203, 66, 0.55);
+}
+
+.unit-attacking img {
+  animation: unitAttack 620ms ease-in-out infinite;
+}
+
+.attack-flash {
+  background: radial-gradient(circle, rgba(255, 239, 141, 0.95), rgba(255, 108, 43, 0.66), transparent 70%);
+  border-radius: 50%;
+  height: 46px;
+  opacity: 0;
+  position: absolute;
+  top: -24px;
+  width: 46px;
+  z-index: 4;
+}
+
+.unit-attacking .attack-flash {
+  animation: attackFlash 620ms ease-out infinite;
 }
 
 .lane-left {
@@ -366,15 +491,39 @@ h1 {
   grid-template-columns: 1fr 1fr;
 }
 
-.starter-deck button {
+.starter-deck .battle-card {
   align-content: center;
   background:
-    linear-gradient(180deg, rgba(44, 83, 126, 0.78), rgba(13, 36, 66, 0.94));
-  border-color: #d2a33c;
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 22%),
+    linear-gradient(180deg, #3a66a0, #122c55);
+  border: 2px solid #d2a33c;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), 0 7px 0 #071d3b;
+  color: #ffffff;
   display: grid;
   gap: 5px;
   min-height: 118px;
   padding: 8px;
+}
+
+.starter-deck button.battle-card {
+  cursor: pointer;
+}
+
+.starter-deck button.battle-card:disabled {
+  filter: saturate(0.45);
+  opacity: 0.72;
+}
+
+.deck-preview {
+  background: rgba(12, 31, 53, 0.68);
+  border: 1px solid #3b6f9a;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.deck-preview-card {
+  min-width: 0;
 }
 
 .card-art {
@@ -398,8 +547,13 @@ h1 {
 }
 
 .starter-deck small {
+  background: #7d48d7;
+  border-radius: 999px;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 700;
+  justify-self: center;
+  padding: 3px 8px;
 }
 
 .battle-status h2 {
@@ -418,20 +572,6 @@ h1 {
   grid-template-columns: minmax(300px, 520px) minmax(260px, 1fr);
   margin: 0 auto;
   max-width: 1080px;
-}
-
-.online-arena {
-  aspect-ratio: 9 / 13;
-  background:
-    linear-gradient(180deg, rgba(6, 15, 25, 0.2), rgba(6, 15, 25, 0.2)),
-    url("/assets/imported/scenes/arena.png") center / cover no-repeat,
-    linear-gradient(90deg, transparent 32%, rgba(255, 255, 255, 0.14) 32%, rgba(255, 255, 255, 0.14) 34%, transparent 34%, transparent 66%, rgba(255, 255, 255, 0.14) 66%, rgba(255, 255, 255, 0.14) 68%, transparent 68%),
-    linear-gradient(180deg, #7a3640 0 47%, #3d86a3 47% 53%, #245d47 53% 100%);
-  border: 2px solid #6ab3ed;
-  border-radius: 8px;
-  min-height: 520px;
-  overflow: hidden;
-  position: relative;
 }
 
 .online-hud {
@@ -541,11 +681,55 @@ h1 {
 }
 
 .side-blue {
-  background: #cceeff;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.98), rgba(204, 238, 255, 0.96) 63%, rgba(52, 131, 189, 0.95) 64%);
 }
 
 .side-red {
-  background: #ffd1d1;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.98), rgba(255, 209, 209, 0.96) 63%, rgba(191, 68, 76, 0.95) 64%);
+}
+
+@keyframes unitWalk {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+@keyframes unitAttack {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  42% {
+    transform: translateY(-5px) scale(1.12);
+  }
+
+  58% {
+    transform: translateY(1px) scale(0.96);
+  }
+}
+
+@keyframes attackFlash {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.45);
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(1.12);
+  }
 }
 
 .friends-shell {
@@ -789,6 +973,7 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   * {
+    animation-name: none !important;
     animation-duration: 0.001ms !important;
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;

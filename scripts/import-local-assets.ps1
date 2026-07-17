@@ -1,15 +1,47 @@
 param(
-    [string] $AssetRoot = "C:\Users\User\Desktop\CR\Clash-Royale-assets",
-    [string] $SfxRoot = "C:\Users\User\Desktop\CR\Clash-Royale-SFX-master"
+    [string] $AssetRoot,
+    [string] $SfxRoot,
+    [string] $ResRoot
 )
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $targetRoot = Join-Path $repoRoot "src\Game.Web\public\assets\imported"
 
+if ([string]::IsNullOrWhiteSpace($AssetRoot)) {
+    $AssetRoot = Join-Path $repoRoot "Clash-Royale-assets"
+}
+
+if ([string]::IsNullOrWhiteSpace($SfxRoot)) {
+    $SfxRoot = Join-Path $repoRoot "Clash-Royale-SFX-master"
+}
+
+if ([string]::IsNullOrWhiteSpace($ResRoot)) {
+    $ResRoot = Join-Path $repoRoot "res"
+}
+
+function Resolve-FirstExistingPath {
+    param([string[]] $Candidates)
+
+    foreach ($candidate in $Candidates) {
+        if (Test-Path -LiteralPath $candidate) {
+            return $candidate
+        }
+    }
+
+    return $Candidates[0]
+}
+
 $copies = @(
     @{
-        Source = Join-Path $AssetRoot "sc3d\arena_params_s2.png"
+        Source = Resolve-FirstExistingPath @(
+            (Join-Path $AssetRoot "sc3d\arena.png"),
+            (Join-Path $AssetRoot "sc3d\arena_1.png"),
+            (Join-Path $AssetRoot "image\arena\arena.png"),
+            (Join-Path $ResRoot "drawable\arena.png"),
+            (Join-Path $ResRoot "drawable-nodpi\arena.png"),
+            (Join-Path $AssetRoot "sc3d\arena_params_s2.png")
+        )
         Target = "scenes\arena.png"
     },
     @{

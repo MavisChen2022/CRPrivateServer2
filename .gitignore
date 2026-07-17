@@ -18,3 +18,6 @@ src/Game.Api/data/
 .idea/
 assets/imported/
 src/Game.Web/public/assets/imported/
+Clash-Royale-assets/
+Clash-Royale-SFX-master/
+res/
