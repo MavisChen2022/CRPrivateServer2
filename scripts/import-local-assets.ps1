@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string] $AssetRoot,
     [string] $SfxRoot,
     [string] $ResRoot
@@ -93,6 +93,20 @@ $copies = @(
         Target = "sfx\spell.ogg"
     },
     @{
+        Source = Resolve-FirstExistingPath @(
+            (Join-Path $SfxRoot "Cards\Archers\archer_attack_07.ogg"),
+            (Join-Path $AssetRoot "sfx\archer_attack_07.ogg")
+        )
+        Target = "sfx\attack.ogg"
+    },
+    @{
+        Source = Resolve-FirstExistingPath @(
+            (Join-Path $SfxRoot "Cards\Archers\arrow_hit_13.ogg"),
+            (Join-Path $AssetRoot "sfx\arrow_hit_13.ogg")
+        )
+        Target = "sfx\hit.ogg"
+    },
+    @{
         Source = Join-Path $SfxRoot "Arenas\General\2min_loop_battle_01.ogg"
         Target = "sfx\battle-loop.ogg"
     }
@@ -111,3 +125,4 @@ foreach ($copy in $copies) {
 }
 
 Write-Host "Imported available local Clash Royale assets into $targetRoot"
+

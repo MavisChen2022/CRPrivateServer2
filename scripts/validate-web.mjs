@@ -116,6 +116,9 @@ for (const text of [
   "cards/training-knight.png",
   "units/training-knight.png",
   "sfx/deploy.ogg",
+  "sfx/attack.ogg",
+  "sfx/hit.ogg",
+  "rendererSfx",
   "deploySfxForCard"
 ]) {
   if (!resolver.includes(text)) {
@@ -164,7 +167,8 @@ for (const text of [
   "unitAssetKey",
   "attackFlash",
   "towerHit",
-  "reducedMotion"
+  "reducedMotion",
+  "playRendererSfx"
 ]) {
   if (!renderer.includes(text)) {
     fail(`battleRenderer.ts is missing "${text}"`);
@@ -175,5 +179,6 @@ if (process.exitCode) {
 }
 
 console.log("web validation passed");
+
 
 

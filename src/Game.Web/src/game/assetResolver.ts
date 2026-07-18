@@ -1,10 +1,12 @@
-export const LOCAL_IMPORTED_ASSET_ROOT = "/assets/imported";
+﻿export const LOCAL_IMPORTED_ASSET_ROOT = "/assets/imported";
 
 export const importedAssetManifest = {
   arena: "scenes/arena.png",
   topTower: "ui/top-tower.png",
   bottomTower: "ui/bottom-tower.png",
   deploySfx: "sfx/deploy.ogg",
+  attackSfx: "sfx/attack.ogg",
+  hitSfx: "sfx/hit.ogg",
   spellSfx: "sfx/spell.ogg",
   battleLoopSfx: "sfx/battle-loop.ogg",
   trainingKnightCard: "cards/training-knight.png",
@@ -25,7 +27,6 @@ export function resolveImportedAsset(key: ImportedAssetKey) {
 
 export async function detectImportedBattleAssets() {
   const requiredAssets: ImportedAssetKey[] = [
-    "arena",
     "topTower",
     "bottomTower",
     "trainingKnightCard",
@@ -37,7 +38,12 @@ export async function detectImportedBattleAssets() {
   return results.every(Boolean);
 }
 
-async function assetExists(key: ImportedAssetKey) {
+export async function detectImportedAssetSet(keys: ImportedAssetKey[]) {
+  const entries = await Promise.all(keys.map(async (key) => [key, await assetExists(key)] as const));
+  return Object.fromEntries(entries) as Partial<Record<ImportedAssetKey, boolean>>;
+}
+
+export async function assetExists(key: ImportedAssetKey) {
   try {
     const response = await fetch(resolveImportedAsset(key), {
       method: "HEAD",
@@ -80,4 +86,8 @@ export function resolveOptionalUnitAsset(cardId: string) {
 
 export function deploySfxForCard(cardId: string) {
   return resolveImportedAsset(cardId === "training-bolt" ? "spellSfx" : "deploySfx");
+}
+
+export function rendererSfx(kind: "attack" | "hit") {
+  return resolveImportedAsset(kind === "attack" ? "attackSfx" : "hitSfx");
 }

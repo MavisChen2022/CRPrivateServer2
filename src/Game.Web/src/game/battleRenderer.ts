@@ -1,5 +1,5 @@
 ﻿import Phaser from "phaser";
-import { resolveImportedAsset, unitAssetKey } from "./assetResolver";
+import { rendererSfx, resolveImportedAsset, unitAssetKey } from "./assetResolver";
 
 export type RenderUnit = {
   unitId: string;
@@ -47,8 +47,7 @@ export function createBattleRenderer(parent: HTMLElement, initialSnapshot: Battl
     width,
     height,
     transparent: true,
-    scene,
-    audio: { noAudio: true }
+    scene
   });
 
   return {
@@ -67,6 +66,8 @@ class BattleScene extends Phaser.Scene {
   private readonly unitViews = new Map<string, UnitView>();
   private opponentHp = 0;
   private playerHp = 0;
+  private lastAttackSfxAt = 0;
+  private lastHitSfxAt = 0;
 
   constructor(snapshot: BattleRenderSnapshot, options: BattleRendererOptions) {
     super("BattleRenderer");
@@ -207,6 +208,7 @@ class BattleScene extends Phaser.Scene {
     }
 
     const direction = unit.side === "Red" ? 1 : -1;
+    this.playRendererSfx("attack");
     const flash = this.add.circle(container.x, container.y + direction * 34, 20, 0xffdf55, 0.78).setDepth(10);
     this.tweens.add({ targets: flash, alpha: 0, scale: 1.8, duration: 260, onComplete: () => flash.destroy() });
     const projectile = this.add.circle(container.x, container.y, 7, unit.cardId === "training-bolt" ? 0xb65cff : 0xffef8a, 0.95).setDepth(10);
@@ -224,6 +226,7 @@ class BattleScene extends Phaser.Scene {
   }
 
   private towerHit(x: number, y: number, damage: number) {
+    this.playRendererSfx("hit");
     const marker = this.add.text(x, y, `-${damage}`, {
       color: "#fff4a3",
       fontFamily: "Arial",
@@ -242,6 +245,26 @@ class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: marker, y: y - 30, alpha: 0, duration: 620, onComplete: () => marker.destroy() });
   }
 
+
+  private playRendererSfx(kind: "attack" | "hit") {
+    const now = Date.now();
+    const lastAt = kind === "attack" ? this.lastAttackSfxAt : this.lastHitSfxAt;
+    if (now - lastAt < 450) {
+      return;
+    }
+
+    if (kind === "attack") {
+      this.lastAttackSfxAt = now;
+    } else {
+      this.lastHitSfxAt = now;
+    }
+
+    const audio = new Audio(rendererSfx(kind));
+    audio.volume = kind === "attack" ? 0.18 : 0.24;
+    void audio.play().catch(() => {
+      // Optional local renderer SFX can be absent or blocked by the browser.
+    });
+  }
   private fadeOutUnit(view: UnitView) {
     if (this.options.reducedMotion) {
       view.container.destroy();
@@ -267,3 +290,5 @@ class BattleScene extends Phaser.Scene {
 function shortUnitName(name: string) {
   return name.replace("Training ", "");
 }
+
+
