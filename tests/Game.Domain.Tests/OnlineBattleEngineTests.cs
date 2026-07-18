@@ -23,6 +23,25 @@ public sealed class OnlineBattleEngineTests
     }
 
     [Fact]
+    public void Start_IncludesDistinctStarterCardPresentation()
+    {
+        var battle = _engine.Start(_blue, "BluePlayer", _red, "RedPlayer");
+
+        var knight = Assert.Single(battle.StarterDeck, card => card.CardId == "training-knight");
+        var archer = Assert.Single(battle.StarterDeck, card => card.CardId == "training-archer");
+        var guard = Assert.Single(battle.StarterDeck, card => card.CardId == "training-guard");
+        var bolt = Assert.Single(battle.StarterDeck, card => card.CardId == "training-bolt");
+
+        Assert.Equal("melee", knight.Archetype);
+        Assert.Equal("ranged", archer.Archetype);
+        Assert.True(archer.AttackRange > knight.AttackRange);
+        Assert.Equal("formation", guard.Archetype);
+        Assert.Equal(3, guard.UnitCount);
+        Assert.Equal("spell", bolt.Archetype);
+        Assert.Equal(0, bolt.UnitCount);
+    }
+
+    [Fact]
     public void Deploy_WithValidBlueCommand_ConsumesBlueElixirAndAddsUnit()
     {
         var battle = _engine.Start(_blue, "BluePlayer", _red, "RedPlayer");
@@ -35,6 +54,8 @@ public sealed class OnlineBattleEngineTests
         var unit = Assert.Single(result.Snapshot.Units);
         Assert.Equal(_blue, unit.OwnerPlayerId);
         Assert.Equal("Blue", unit.Side);
+        Assert.Equal("melee", unit.Archetype);
+        Assert.Equal(70, unit.AttackRange);
     }
 
     [Fact]
@@ -48,6 +69,19 @@ public sealed class OnlineBattleEngineTests
         Assert.Equal(5, result.Snapshot.PlayerOne.Elixir);
         Assert.Equal(3, result.Snapshot.PlayerTwo.Elixir);
         Assert.Equal("Red", Assert.Single(result.Snapshot.Units).Side);
+    }
+
+    [Fact]
+    public void Deploy_GuardAddsFormationUnitPresentation()
+    {
+        var battle = _engine.Start(_blue, "BluePlayer", _red, "RedPlayer");
+
+        var result = _engine.Deploy(battle, _blue, new DeployBattleCommand("training-guard", "center", 0.5, 0.72));
+
+        var unit = Assert.Single(result.Snapshot.Units);
+        Assert.True(result.Accepted);
+        Assert.Equal("formation", unit.Archetype);
+        Assert.Equal(3, unit.UnitCount);
     }
 
     [Theory]

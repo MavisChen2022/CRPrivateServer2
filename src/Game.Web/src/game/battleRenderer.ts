@@ -8,6 +8,9 @@ export type RenderUnit = {
   lane: "left" | "center" | "right";
   position: number;
   side?: "Blue" | "Red";
+  archetype?: string;
+  attackRange?: number;
+  unitCount?: number;
 };
 
 export type BattleRenderSnapshot = {
@@ -26,12 +29,20 @@ type UnitView = {
   container: Phaser.GameObjects.Container;
   body: Phaser.GameObjects.GameObject;
   label: Phaser.GameObjects.Text;
+  formation?: Phaser.GameObjects.GameObject[];
   lastPosition: number;
 };
 
 const width = 360;
 const height = 520;
 const laneX = { left: 96, center: 180, right: 264 } satisfies Record<RenderUnit["lane"], number>;
+const archetypeTint = {
+  melee: 0xffef8a,
+  ranged: 0x8ce8ff,
+  formation: 0xd9f7c5,
+  spell: 0xb65cff
+} satisfies Record<string, number>;
+
 const textureKeyByCard = {
   "training-knight": "trainingKnightUnit",
   "training-archer": "trainingArcherUnit",
@@ -166,7 +177,7 @@ class BattleScene extends Phaser.Scene {
     const shadow = this.add.ellipse(0, 20, 48, 14, 0x000000, 0.3);
     const textureKey = textureKeyByCard[unit.cardId];
     const body = textureKey && this.textures.exists(textureKey)
-      ? this.add.image(0, -8, textureKey).setDisplaySize(72, 72)
+      ? this.add.image(0, -8, textureKey).setDisplaySize(unit.archetype === "formation" ? 64 : 72, unit.archetype === "formation" ? 64 : 72)
       : this.add.circle(0, -8, 24, unit.side === "Red" ? 0xffd1d1 : 0xd9efff, 1).setStrokeStyle(4, unit.side === "Red" ? 0xb8434b : 0x2f7ec8);
     const label = this.add.text(0, 34, shortUnitName(unit.name), {
       color: "#10243b",
@@ -177,8 +188,9 @@ class BattleScene extends Phaser.Scene {
       padding: { x: 5, y: 2 }
     }).setOrigin(0.5);
 
-    container.add([shadow, body, label]);
-    const view = { container, body, label, lastPosition: unit.position } satisfies UnitView;
+    const formation = this.createFormationMarkers(unit);
+    container.add([shadow, ...formation, body, label]);
+    const view = { container, body, label, formation, lastPosition: unit.position } satisfies UnitView;
     this.unitViews.set(unit.unitId, view);
 
     if (!this.options.reducedMotion) {
@@ -189,6 +201,20 @@ class BattleScene extends Phaser.Scene {
     return view;
   }
 
+
+  private createFormationMarkers(unit: RenderUnit) {
+    if ((unit.unitCount ?? 1) <= 1) {
+      return [];
+    }
+
+    const color = unit.side === "Red" ? 0xffb7b7 : 0xbce7ff;
+    const stroke = unit.side === "Red" ? 0xb8434b : 0x2f7ec8;
+    return [
+      this.add.circle(-18, 8, 11, color, 0.94).setStrokeStyle(2, stroke),
+      this.add.circle(18, 8, 11, color, 0.94).setStrokeStyle(2, stroke),
+      this.add.circle(0, -24, 9, color, 0.84).setStrokeStyle(2, stroke)
+    ];
+  }
   private syncTowerHitFeedback(snapshot: BattleRenderSnapshot) {
     if (snapshot.opponentTowerHp < this.opponentHp) {
       this.towerHit(width / 2, 72, this.opponentHp - snapshot.opponentTowerHp);
@@ -211,7 +237,7 @@ class BattleScene extends Phaser.Scene {
     this.playRendererSfx("attack");
     const flash = this.add.circle(container.x, container.y + direction * 34, 20, 0xffdf55, 0.78).setDepth(10);
     this.tweens.add({ targets: flash, alpha: 0, scale: 1.8, duration: 260, onComplete: () => flash.destroy() });
-    const projectile = this.add.circle(container.x, container.y, 7, unit.cardId === "training-bolt" ? 0xb65cff : 0xffef8a, 0.95).setDepth(10);
+    const projectile = this.add.circle(container.x, container.y, unit.archetype === "ranged" ? 5 : 7, archetypeTint[unit.archetype ?? "melee"] ?? 0xffef8a, 0.95).setDepth(10);
     this.tweens.add({
       targets: projectile,
       y: direction < 0 ? 82 : height - 82,
@@ -290,5 +316,6 @@ class BattleScene extends Phaser.Scene {
 function shortUnitName(name: string) {
   return name.replace("Training ", "");
 }
+
 
 

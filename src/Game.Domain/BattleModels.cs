@@ -1,4 +1,4 @@
-namespace Game.Domain;
+﻿namespace Game.Domain;
 
 public static class SoloBattleRules
 {
@@ -15,12 +15,18 @@ public sealed record BattleCardDefinition(
     string Name,
     int ElixirCost,
     int SpeedPerTick,
-    int DamagePerTick);
+    int DamagePerTick,
+    string Archetype,
+    int AttackRange,
+    int UnitCount);
 
 public sealed record BattleCardSnapshot(
     string CardId,
     string Name,
-    int ElixirCost);
+    int ElixirCost,
+    string Archetype = "melee",
+    int AttackRange = SoloBattleRules.AttackRange,
+    int UnitCount = 1);
 
 public sealed record BattleUnitSnapshot(
     string UnitId,
@@ -28,7 +34,10 @@ public sealed record BattleUnitSnapshot(
     string Name,
     string Lane,
     int Position,
-    int DamagePerTick);
+    int DamagePerTick,
+    string Archetype = "melee",
+    int AttackRange = SoloBattleRules.AttackRange,
+    int UnitCount = 1);
 
 public sealed record BattleSnapshot(
     Guid BattleId,
@@ -57,4 +66,3 @@ public sealed record BattleOperationResult(
     bool Accepted,
     BattleSnapshot Snapshot,
     string? ErrorCode);
-

@@ -5,10 +5,10 @@ public sealed class SoloBattleEngine
     private static readonly IReadOnlyDictionary<string, BattleCardDefinition> Cards =
         new Dictionary<string, BattleCardDefinition>(StringComparer.OrdinalIgnoreCase)
         {
-            ["training-knight"] = new("training-knight", "Training Knight", 3, 70, 90),
-            ["training-archer"] = new("training-archer", "Training Archer", 2, 55, 65),
-            ["training-guard"] = new("training-guard", "Training Guard", 4, 45, 120),
-            ["training-bolt"] = new("training-bolt", "Training Bolt", 5, 0, 180)
+            ["training-knight"] = new("training-knight", "Training Knight", 3, 70, 90, "melee", 70, 1),
+            ["training-archer"] = new("training-archer", "Training Archer", 2, 55, 55, "ranged", 220, 1),
+            ["training-guard"] = new("training-guard", "Training Guard", 4, 45, 45, "formation", 85, 3),
+            ["training-bolt"] = new("training-bolt", "Training Bolt", 5, 0, 180, "spell", 1000, 0)
         };
 
     private static readonly HashSet<string> Lanes = new(StringComparer.OrdinalIgnoreCase)
@@ -32,7 +32,7 @@ public sealed class SoloBattleEngine
             Elixir: SoloBattleRules.InitialElixir,
             MaxElixir: SoloBattleRules.MaxElixir,
             StarterDeck: Cards.Values
-                .Select(card => new BattleCardSnapshot(card.CardId, card.Name, card.ElixirCost))
+                .Select(card => ToCardSnapshot(card))
                 .ToList(),
             Units: new List<BattleUnitSnapshot>());
     }
@@ -64,6 +64,15 @@ public sealed class SoloBattleEngine
             return Rejected(snapshot, "InsufficientElixir");
         }
 
+        var next = snapshot with { Elixir = snapshot.Elixir - card.ElixirCost };
+        if (card.Archetype == "spell")
+        {
+            return new BattleOperationResult(
+                Accepted: true,
+                FinishIfNeeded(next with { CpuTowerHp = Math.Max(0, next.CpuTowerHp - card.DamagePerTick) }),
+                ErrorCode: null);
+        }
+
         var position = Math.Clamp((int)Math.Round(command.Y * 1000), 500, 950);
         var units = snapshot.Units.ToList();
         units.Add(new BattleUnitSnapshot(
@@ -72,15 +81,14 @@ public sealed class SoloBattleEngine
             card.Name,
             command.Lane.ToLowerInvariant(),
             position,
-            card.DamagePerTick));
+            card.DamagePerTick,
+            card.Archetype,
+            card.AttackRange,
+            card.UnitCount));
 
         return new BattleOperationResult(
             Accepted: true,
-            snapshot with
-            {
-                Elixir = snapshot.Elixir - card.ElixirCost,
-                Units = units
-            },
+            next with { Units = units },
             ErrorCode: null);
     }
 
@@ -102,13 +110,7 @@ public sealed class SoloBattleEngine
 
         foreach (var unit in snapshot.Units)
         {
-            if (unit.CardId == "training-bolt")
-            {
-                cpuTowerHp -= unit.DamagePerTick;
-                continue;
-            }
-
-            if (unit.Position <= SoloBattleRules.EnemyTowerPosition + SoloBattleRules.AttackRange)
+            if (unit.Position <= SoloBattleRules.EnemyTowerPosition + unit.AttackRange)
             {
                 cpuTowerHp -= unit.DamagePerTick;
                 units.Add(unit);
@@ -123,32 +125,41 @@ public sealed class SoloBattleEngine
 
         var tick = snapshot.Tick + 1;
         var elixir = Math.Min(snapshot.MaxElixir, snapshot.Elixir + (tick % 2 == 0 ? 1 : 0));
-        var status = "Active";
-        var result = "None";
-
-        if (cpuTowerHp <= 0)
+        return FinishIfNeeded(snapshot with
         {
-            cpuTowerHp = 0;
-            status = "Ended";
-            result = "Win";
-        }
-        else if (tick >= snapshot.DurationTicks)
-        {
-            status = "Ended";
-            result = "Timeout";
-        }
-
-        return snapshot with
-        {
-            Status = status,
-            Result = result,
             Tick = tick,
-            CpuTowerHp = cpuTowerHp,
+            CpuTowerHp = Math.Max(0, cpuTowerHp),
             Elixir = elixir,
             Units = units
-        };
+        });
     }
 
+
+    private static BattleCardSnapshot ToCardSnapshot(BattleCardDefinition card)
+    {
+        return new BattleCardSnapshot(
+            card.CardId,
+            card.Name,
+            card.ElixirCost,
+            card.Archetype,
+            card.AttackRange,
+            card.UnitCount);
+    }
+
+    private static BattleSnapshot FinishIfNeeded(BattleSnapshot snapshot)
+    {
+        if (snapshot.CpuTowerHp <= 0)
+        {
+            return snapshot with { CpuTowerHp = 0, Status = "Ended", Result = "Win" };
+        }
+
+        if (snapshot.Tick >= snapshot.DurationTicks)
+        {
+            return snapshot with { Status = "Ended", Result = "Timeout" };
+        }
+
+        return snapshot;
+    }
     private static int GetSpeed(string cardId)
     {
         return Cards.TryGetValue(cardId, out var card) ? card.SpeedPerTick : 0;
@@ -159,4 +170,5 @@ public sealed class SoloBattleEngine
         return new BattleOperationResult(Accepted: false, snapshot, code);
     }
 }
+
 

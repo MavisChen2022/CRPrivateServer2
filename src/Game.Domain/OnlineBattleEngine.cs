@@ -5,10 +5,10 @@ public sealed class OnlineBattleEngine
     private static readonly IReadOnlyDictionary<string, BattleCardDefinition> Cards =
         new Dictionary<string, BattleCardDefinition>(StringComparer.OrdinalIgnoreCase)
         {
-            ["training-knight"] = new("training-knight", "Training Knight", 3, 70, 90),
-            ["training-archer"] = new("training-archer", "Training Archer", 2, 55, 65),
-            ["training-guard"] = new("training-guard", "Training Guard", 4, 45, 120),
-            ["training-bolt"] = new("training-bolt", "Training Bolt", 5, 0, 180)
+            ["training-knight"] = new("training-knight", "Training Knight", 3, 70, 90, "melee", 70, 1),
+            ["training-archer"] = new("training-archer", "Training Archer", 2, 55, 55, "ranged", 220, 1),
+            ["training-guard"] = new("training-guard", "Training Guard", 4, 45, 45, "formation", 85, 3),
+            ["training-bolt"] = new("training-bolt", "Training Bolt", 5, 0, 180, "spell", 1000, 0)
         };
 
     private static readonly HashSet<string> Lanes = new(StringComparer.OrdinalIgnoreCase)
@@ -45,10 +45,7 @@ public sealed class OnlineBattleEngine
                 SoloBattleRules.InitialTowerHp,
                 SoloBattleRules.InitialElixir,
                 SoloBattleRules.MaxElixir),
-            StarterDeck: Cards.Values.Select(card => new BattleCardSnapshot(
-                card.CardId,
-                card.Name,
-                card.ElixirCost)).ToList(),
+            StarterDeck: Cards.Values.Select(card => ToCardSnapshot(card)).ToList(),
             Units: new List<OnlineBattleUnitSnapshot>());
     }
 
@@ -106,7 +103,10 @@ public sealed class OnlineBattleEngine
             card.Name,
             command.Lane.ToLowerInvariant(),
             Math.Clamp((int)Math.Round(command.Y * 1000), 50, 950),
-            card.DamagePerTick));
+            card.DamagePerTick,
+            card.Archetype,
+            card.AttackRange,
+            card.UnitCount));
 
         return new OnlineBattleOperationResult(true, next with { Units = units }, null);
     }
@@ -132,7 +132,7 @@ public sealed class OnlineBattleEngine
         {
             if (unit.Side == "Blue")
             {
-                if (unit.Position <= SoloBattleRules.EnemyTowerPosition + SoloBattleRules.AttackRange)
+                if (unit.Position <= SoloBattleRules.EnemyTowerPosition + unit.AttackRange)
                 {
                     playerTwo = playerTwo with { TowerHp = playerTwo.TowerHp - unit.DamagePerTick };
                     units.Add(unit);
@@ -146,7 +146,7 @@ public sealed class OnlineBattleEngine
                 continue;
             }
 
-            if (unit.Position >= 1000 - SoloBattleRules.EnemyTowerPosition - SoloBattleRules.AttackRange)
+            if (unit.Position >= 1000 - SoloBattleRules.EnemyTowerPosition - unit.AttackRange)
             {
                 playerOne = playerOne with { TowerHp = playerOne.TowerHp - unit.DamagePerTick };
                 units.Add(unit);
@@ -175,6 +175,17 @@ public sealed class OnlineBattleEngine
         });
     }
 
+
+    private static BattleCardSnapshot ToCardSnapshot(BattleCardDefinition card)
+    {
+        return new BattleCardSnapshot(
+            card.CardId,
+            card.Name,
+            card.ElixirCost,
+            card.Archetype,
+            card.AttackRange,
+            card.UnitCount);
+    }
     private static OnlineBattleSnapshot SpendElixir(
         OnlineBattleSnapshot snapshot,
         Guid playerId,
@@ -260,3 +271,4 @@ public sealed class OnlineBattleEngine
         return new OnlineBattleOperationResult(false, snapshot, code);
     }
 }
+

@@ -44,6 +44,9 @@ type BattleCard = {
   cardId: string;
   name: string;
   elixirCost: number;
+  archetype?: string;
+  attackRange?: number;
+  unitCount?: number;
 };
 
 const starterDeckPreview: BattleCard[] = [
@@ -60,6 +63,9 @@ type BattleUnit = {
   lane: "left" | "center" | "right";
   position: number;
   damagePerTick: number;
+  archetype?: string;
+  attackRange?: number;
+  unitCount?: number;
 };
 
 type BattleSnapshot = {
@@ -130,6 +136,9 @@ type OnlineUnit = {
   lane: "left" | "center" | "right";
   position: number;
   damagePerTick: number;
+  archetype?: string;
+  attackRange?: number;
+  unitCount?: number;
 };
 
 type OnlineBattleSnapshot = {
@@ -1434,7 +1443,10 @@ function onlineRenderSnapshot(snapshot: OnlineBattleSnapshot, playerId: string):
       name: unit.name,
       lane: unit.lane,
       position: unit.position,
-      side: unit.side
+      side: unit.side,
+      archetype: unit.archetype,
+      attackRange: unit.attackRange,
+      unitCount: unit.unitCount
     }))
   };
 }
@@ -1743,6 +1755,7 @@ async function readProblemCode(response: Response, fallback: string) {
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
+
 
 
 

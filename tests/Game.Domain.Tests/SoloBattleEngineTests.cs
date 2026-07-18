@@ -23,6 +23,25 @@ public sealed class SoloBattleEngineTests
     }
 
     [Fact]
+    public void Start_IncludesDistinctStarterCardPresentation()
+    {
+        var battle = _engine.Start(_playerId);
+
+        var knight = Assert.Single(battle.StarterDeck, card => card.CardId == "training-knight");
+        var archer = Assert.Single(battle.StarterDeck, card => card.CardId == "training-archer");
+        var guard = Assert.Single(battle.StarterDeck, card => card.CardId == "training-guard");
+        var bolt = Assert.Single(battle.StarterDeck, card => card.CardId == "training-bolt");
+
+        Assert.Equal("melee", knight.Archetype);
+        Assert.Equal("ranged", archer.Archetype);
+        Assert.True(archer.AttackRange > knight.AttackRange);
+        Assert.Equal("formation", guard.Archetype);
+        Assert.Equal(3, guard.UnitCount);
+        Assert.Equal("spell", bolt.Archetype);
+        Assert.Equal(0, bolt.UnitCount);
+    }
+
+    [Fact]
     public void Deploy_WithValidCard_ConsumesElixirAndAddsUnit()
     {
         var battle = _engine.Start(_playerId);
@@ -34,6 +53,34 @@ public sealed class SoloBattleEngineTests
         Assert.Equal(2, result.Snapshot.Elixir);
         Assert.Single(result.Snapshot.Units);
         Assert.Equal("Training Knight", result.Snapshot.Units[0].Name);
+        Assert.Equal("melee", result.Snapshot.Units[0].Archetype);
+        Assert.Equal(70, result.Snapshot.Units[0].AttackRange);
+    }
+
+    [Fact]
+    public void Deploy_GuardAddsFormationUnitPresentation()
+    {
+        var battle = _engine.Start(_playerId);
+
+        var result = _engine.Deploy(battle, new DeployBattleCommand("training-guard", "center", 0.5, 0.72));
+
+        var unit = Assert.Single(result.Snapshot.Units);
+        Assert.True(result.Accepted);
+        Assert.Equal("formation", unit.Archetype);
+        Assert.Equal(3, unit.UnitCount);
+    }
+
+    [Fact]
+    public void Deploy_BoltImmediatelyDamagesTowerWithoutAddingUnit()
+    {
+        var battle = _engine.Start(_playerId);
+
+        var result = _engine.Deploy(battle, new DeployBattleCommand("training-bolt", "center", 0.5, 0.72));
+
+        Assert.True(result.Accepted);
+        Assert.Equal(0, result.Snapshot.Elixir);
+        Assert.Empty(result.Snapshot.Units);
+        Assert.Equal(SoloBattleRules.InitialTowerHp - 180, result.Snapshot.CpuTowerHp);
     }
 
     [Theory]
@@ -91,9 +138,8 @@ public sealed class SoloBattleEngineTests
         {
             CpuTowerHp = 100
         };
-        var deployed = _engine.Deploy(battle, new DeployBattleCommand("training-bolt", "center", 0.5, 0.72)).Snapshot;
 
-        var ended = _engine.Advance(deployed, 1);
+        var ended = _engine.Deploy(battle, new DeployBattleCommand("training-bolt", "center", 0.5, 0.72)).Snapshot;
         var rejected = _engine.Deploy(ended, new DeployBattleCommand("training-archer", "left", 0.3, 0.72));
 
         Assert.Equal("Ended", ended.Status);

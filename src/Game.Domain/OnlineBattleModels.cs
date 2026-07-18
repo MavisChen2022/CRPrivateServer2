@@ -1,4 +1,4 @@
-namespace Game.Domain;
+﻿namespace Game.Domain;
 
 public sealed record OnlineBattleParticipantSnapshot(
     Guid PlayerId,
@@ -16,7 +16,10 @@ public sealed record OnlineBattleUnitSnapshot(
     string Name,
     string Lane,
     int Position,
-    int DamagePerTick);
+    int DamagePerTick,
+    string Archetype = "melee",
+    int AttackRange = SoloBattleRules.AttackRange,
+    int UnitCount = 1);
 
 public sealed record OnlineBattleSnapshot(
     Guid RoomId,
@@ -56,4 +59,5 @@ public sealed record OnlineBattleOperationResult(
     bool Accepted,
     OnlineBattleSnapshot Snapshot,
     string? ErrorCode);
+
 
